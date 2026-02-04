@@ -1,12 +1,12 @@
 [Unit]
-Description=Enviroplus-exporter service
+Description=Export Enviro+ metrics to Prometheus and InfluxDB
 After=network.target
 
 [Service]
 User=pi
 Group=pi
 WorkingDirectory=/usr/src/enviroplus_exporter
-ExecStart=python3 /usr/src/enviroplus_exporter/enviroplus_exporter.py --bind=0.0.0.0 --port=8000
+ExecStart=python3 /usr/src/enviroplus_exporter/enviroplus_exporter.py
 ExecReload=/bin/kill -HUP $MAINPID
 
 [Install]

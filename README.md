@@ -86,7 +86,7 @@ You can run the enviroplus-exporter as a script on your Raspi but I also maintai
 <!-- GETTING STARTED -->
 ## Getting Started
 
-To get the prometheus enviroplus-exporter up and running I'm assuming you already have Prometheus and Grafana running somewhere. 
+To get the prometheus enviroplus-exporter up and running I'm assuming you already have Prometheus and Grafana running somewhere.
 ***Note***: I wouldn't recommend running Prometheus on a Raspberry Pi (using a local SD card) as this could drastically reduce the lifetime of the SD card as samples are written quite often to disk.
 
 ### Prerequisites
@@ -110,7 +110,7 @@ curl -sSL https://get.pimoroni.com/enviroplus | bash
 **Note** Raspbian Lite users may first need to install git: `sudo apt install git`
 
 We're going to run the enviroplus-exporter as the user ```pi``` in the directory ```/usr/src/```. Adjust this as you wish.
- 
+
 1.Clone the enviroplus-exporter repository
 ```sh
 cd
@@ -231,10 +231,63 @@ helm install -f enviroplus-values.yaml enviroplus-exporter enviroplus-exporter/e
 
 Have a look at `charts/enviroplus-exporter/values.yaml` for more information.
 
+### Run on Alpine
+
+This guide was created for Alpine Linux Edge running on a Raspberry Pi Zero W. As compute resources are very limited on this platform, the goal is to use pre-built binaries as much as possible.
+
+1. Configure the bootloader: Write the following lines to `/boot/usercfg.txt` and reboot.
+
+```
+dtparam=i2c_arm=on
+dtparam=spi=on
+enable_uart=1
+dtoverlay=miniuart-bt
+```
+
+2. Install system packages.
+
+```sh
+doas apk add build-base git linux-headers py3-{cffi,numpy,pip,prometheus-client,requests,smbus,spidev,virtualenv} python3{,-dev}
+```
+
+3. Create a user for the exporter.
+
+```sh
+doas adduser -S pi
+```
+
+4. Clone the code to the device.
+
+```sh
+mkdir /usr/src
+cd /usr/src
+doas git clone https://github.com/tijmenvandenbrink/enviroplus_exporter.git
+chown -R pi:root enviroplus_exporter
+```
+
+5. Create a virtual environment and install packages. **Note:** We create the venv with system site packages to make use of the pre-compiled binaries from the Alpine repositories.
+
+```sh
+doas -su pi
+cd /usr/src/enviroplus_exporter
+python3 -m venv --system-site-packages --prompt enviroplus_exporter .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+exit
+```
+
+6. Copy the OpenRC file to `/etc/init.d` and add the service to boot.
+
+```sh
+doas cp /usr/src/enviroplus_exporter/contrib/enviroplus-exporter.openrc /etc/init.d/enviroplus-exporter
+doas rc-update add enviroplus-exporter default
+doas rc-service enviroplus-exporter start
+```
+
 <!-- USAGE EXAMPLES -->
 ## Usage
 
-So now we've setup the Prometheus enviroplus-exporter we can start scraping this endpoint from our Prometheus server and get a nice dashboard using Grafana.  
+So now we've setup the Prometheus enviroplus-exporter we can start scraping this endpoint from our Prometheus server and get a nice dashboard using Grafana.
 
 ### Configure Prometheus
 
@@ -290,12 +343,12 @@ scrape_configs:
       labels:
         group: 'environment'
         location: 'Amsterdam'
-        
+
     - targets: ['newyork.example.com:8001']
       labels:
         group: 'environment'
         location: 'New York'
-``` 
+```
 
 I added two labels to the targets ```group: environment``` and ```location: SomeLocation```. The Grafana dashboard uses these labels to distinguish the various locations.
 

@@ -1,0 +1,20 @@
+#!/sbin/openrc-run
+
+description="Export Enviro+ metrics to Prometheus and InfluxDB"
+
+command="/usr/src/enviroplus_exporter/.venv/bin/python3"
+command_args="enviroplus_exporter.py"
+command_user="pi:root"
+directory="/opt/enviroplus_exporter"
+pidfile="/run/${RC_SVCNAME}.pid"
+command_background=true
+
+depend() {
+        need net
+}
+
+reload() {
+        ebegin "Reloading ${RC_SVCNAME}"
+        start-stop-daemon --signal HUP --pidfile "${pidfile}"
+        eend $?
+}
