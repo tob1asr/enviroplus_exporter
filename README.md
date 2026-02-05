@@ -60,6 +60,7 @@
   * [Installation (Run as script)](#installation-run-as-a-script)
   * [Run using Docker](#run-using-docker)
   * [Run using the Helm Chart](#run-using-the-helm-chart)
+  * [Run on Alpine](#run-on-alpine)
 * [Usage](#usage)
   * [Configure Prometheus](#configure-prometheus)
   * [Configure Grafana](#configure-grafana)
